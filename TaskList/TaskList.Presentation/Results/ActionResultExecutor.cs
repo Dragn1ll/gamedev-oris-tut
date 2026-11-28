@@ -19,8 +19,7 @@ public sealed class ActionResultExecutor
     /// <summary>Загружает шаблон из выходной папки приложения и формирует HTML.</summary>
     private static async Task<HttpResponse> RenderViewAsync(ViewResult view)
     {
-        var path = Path.Combine(AppContext.BaseDirectory, "Views", view.TemplateName);
-        var template = await File.ReadAllTextAsync(path);
+        var template = await TemplateLoader.LoadAsync(view.TemplateName);
         return new HttpResponse(200, new Dictionary<string, string> { ["Content-Type"] = "text/html; charset=utf-8" },
             HtmlTemplate.Render(template, view.Model));
     }
