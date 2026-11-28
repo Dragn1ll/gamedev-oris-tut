@@ -4,6 +4,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TaskList.Web", "TaskList.We
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TaskList.Domain", "TaskList.Domain\TaskList.Domain.csproj", "{9B80E5CE-8E1B-430E-B15A-5ABDABFC9B62}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TaskList.Application", "TaskList.Application\TaskList.Application.csproj", "{0A374445-7F23-4D75-A8BD-E8F37FB580FB}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -38,6 +40,18 @@ Global
 		{9B80E5CE-8E1B-430E-B15A-5ABDABFC9B62}.Release|x64.Build.0 = Release|Any CPU
 		{9B80E5CE-8E1B-430E-B15A-5ABDABFC9B62}.Release|x86.ActiveCfg = Release|Any CPU
 		{9B80E5CE-8E1B-430E-B15A-5ABDABFC9B62}.Release|x86.Build.0 = Release|Any CPU
+		{0A374445-7F23-4D75-A8BD-E8F37FB580FB}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{0A374445-7F23-4D75-A8BD-E8F37FB580FB}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{0A374445-7F23-4D75-A8BD-E8F37FB580FB}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{0A374445-7F23-4D75-A8BD-E8F37FB580FB}.Debug|x64.Build.0 = Debug|Any CPU
+		{0A374445-7F23-4D75-A8BD-E8F37FB580FB}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{0A374445-7F23-4D75-A8BD-E8F37FB580FB}.Debug|x86.Build.0 = Debug|Any CPU
+		{0A374445-7F23-4D75-A8BD-E8F37FB580FB}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{0A374445-7F23-4D75-A8BD-E8F37FB580FB}.Release|Any CPU.Build.0 = Release|Any CPU
+		{0A374445-7F23-4D75-A8BD-E8F37FB580FB}.Release|x64.ActiveCfg = Release|Any CPU
+		{0A374445-7F23-4D75-A8BD-E8F37FB580FB}.Release|x64.Build.0 = Release|Any CPU
+		{0A374445-7F23-4D75-A8BD-E8F37FB580FB}.Release|x86.ActiveCfg = Release|Any CPU
+		{0A374445-7F23-4D75-A8BD-E8F37FB580FB}.Release|x86.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
