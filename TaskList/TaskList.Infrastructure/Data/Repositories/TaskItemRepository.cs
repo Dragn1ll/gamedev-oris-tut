@@ -4,12 +4,12 @@ using TaskList.Domain.Entities;
 namespace TaskList.Infrastructure.Data.Repositories;
 
 /// <summary>Хранит задачи в PostgreSQL через мини-ORM.</summary>
-public sealed class PostgresTaskRepository : ITaskRepository, IAsyncDisposable
+public sealed class TaskItemRepository : ITaskRepository, IAsyncDisposable
 {
     private readonly TaskListDbContext _context;
 
     /// <summary>Настраивает доступ к PostgreSQL по строке подключения.</summary>
-    public PostgresTaskRepository(string connectionString)
+    public TaskItemRepository(string connectionString)
     {
         _context = new TaskListDbContext(connectionString);
     }

@@ -5,9 +5,16 @@
         <TargetFramework>net10.0</TargetFramework>
         <ImplicitUsings>enable</ImplicitUsings>
         <Nullable>enable</Nullable>
+        <DockerDefaultTargetOS>Linux</DockerDefaultTargetOS>
     </PropertyGroup>
 
     <ItemGroup>
+        <None Update="appsettings.json"
+              CopyToOutputDirectory="PreserveNewest"
+              CopyToPublishDirectory="PreserveNewest" />
+        <Content Include="..\.dockerignore">
+          <Link>.dockerignore</Link>
+        </Content>
         <ProjectReference Include="../TaskList.Presentation/TaskList.Presentation.csproj" />
         <ProjectReference Include="../TaskList.Application/TaskList.Application.csproj" />
         <ProjectReference Include="../TaskList.Infrastructure/TaskList.Infrastructure.csproj" />

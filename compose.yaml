@@ -1,0 +1,41 @@
+services:
+  app:
+    build:
+      context: ./TaskList
+      dockerfile: TaskList.Web/Dockerfile
+    configs:
+      - source: tasklist-settings
+        target: /app/appsettings.json
+    ports:
+      - "127.0.0.1:8080:8080"
+    depends_on:
+      db:
+        condition: service_healthy
+
+  db:
+    image: postgres
+    environment:
+      POSTGRES_DB: tasklist_dev
+      POSTGRES_USER: tasklist_user
+      POSTGRES_PASSWORD: tasklist_dev_password
+      PGDATA: /var/lib/postgresql/data
+    volumes:
+      - tasklist-db:/var/lib/postgresql/data
+      - ./TaskList/TaskList.Infrastructure/Data/Sql/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "tasklist_user", "-d", "tasklist_dev"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+      start_period: 5s
+
+configs:
+  tasklist-settings:
+    content: |
+      {
+        "HttpPrefix": "http://+:8080/",
+        "ConnectionString": "Host=db;Port=5432;Database=tasklist_dev;Username=tasklist_user;Password=tasklist_dev_password"
+      }
+
+volumes:
+  tasklist-db:

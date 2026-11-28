@@ -1,20 +1,34 @@
 # TaskList — Список задач
 
-## Запуск веб-приложения
+## Запуск через Docker Compose
+
+Нужен Docker Compose 2.23.1 или новее с поддержкой `configs.content`.
 
 Из корня репозитория выполни:
 
 ```sh
-dotnet run --project TaskList/TaskList.Web
+docker compose up --build -d
+docker compose ps
 ```
 
-Открой `http://localhost:8080/tasks`. Веб-хост использует хранилище в памяти, поэтому после перезапуска список пуст. Для остановки нажми Ctrl+C.
+Открой `http://localhost:8080/tasks`. Сервис `app` подключается к PostgreSQL по имени `db`. При первом запуске PostgreSQL создаёт таблицу из `schema.sql`, а Compose ждёт готовности базы перед запуском приложения.
 
-Переменная `TASKLIST_HTTP_PREFIX` переопределяет адрес прослушивания. Префикс должен заканчиваться на `/`.
+Для остановки выполни `docker compose down`. Именованный том сохраняет задачи при остановке и повторном запуске.
+
+Все настройки Compose заданы в `compose.yaml`. Сервис `app` получает встроенный JSON как `/app/appsettings.json`, слушает `http://+:8080/` и подключается к `db:5432`. Имя базы, пользователь и учебный пароль совпадают со значениями в `db.environment`. При изменении реквизитов обнови оба блока.
+
+### Обновление существующей базы Compose
+
+PostgreSQL запускает скрипты из `/docker-entrypoint-initdb.d/` только при инициализации пустого тома. Если том уже содержит старую таблицу `tasks`, запусти базу и один раз примени миграцию вручную:
 
 ```sh
-TASKLIST_HTTP_PREFIX=http://localhost:8081/ dotnet run --project TaskList/TaskList.Web
+docker compose up -d db
+docker compose exec -T db sh -c 'exec psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -v ON_ERROR_STOP=1' \
+  < TaskList/TaskList.Infrastructure/Data/Sql/rename_tasks_to_task_item.sql
+docker compose up --build -d
 ```
+
+Если база уже содержит таблицу `"TaskItem"`, миграция имён не нужна. Для инициализированной базы без таблиц можно той же командой `psql` применить `schema.sql`.
 
 ### Как проходит POST /tasks/edit
 
@@ -48,12 +62,14 @@ psql -h localhost -U tasklist_user -d tasklist_dev -v ON_ERROR_STOP=1 \
   -f TaskList/TaskList.Infrastructure/Data/Sql/rename_tasks_to_task_item.sql
 ```
 
-Пример строки подключения для конструктора `PostgresTaskRepository`:
+Для запуска вне Docker настрой `HttpPrefix` и `ConnectionString` в `TaskList/TaskList.Web/appsettings.json`. По умолчанию хост слушает `http://localhost:8080/` и подключается к локальной PostgreSQL на порту `5432` с учебными реквизитами. При сборке и публикации файл копируется рядом с приложением, откуда хост его и читает.
 
-```text
-Host=localhost;Port=5432;Database=tasklist_dev;Username=tasklist_user;Password=example_password
+```sh
+dotnet run --project TaskList/TaskList.Web
 ```
+
+Для остановки нажми Ctrl+C.
 
 ## Путь данных
 
-`TaskService` применяет правила `TaskItem` и вызывает `ITaskRepository`. Репозиторий PostgreSQL передаёт мини-ORM сопоставление задачи с таблицей и колонками. При вставке мини-ORM добавляет название и статус в параметры команды Npgsql, а PostgreSQL возвращает новый ID через `RETURNING`. При чтении сопоставление извлекает значения из строки результата и передаёт их в `TaskItem.Restore`. Переименование и изменение статуса обновляют по одной колонке.
+`TaskService` применяет правила `TaskItem` и вызывает `ITaskRepository`. Реализация `TaskItemRepository` обращается к набору задач в `TaskListDbContext`. При вставке мини-ORM добавляет название и статус в параметры команды Npgsql, а PostgreSQL возвращает новый ID через `RETURNING`. При чтении сопоставление извлекает значения из строки результата и передаёт их в `TaskItem.Restore`. Переименование и изменение статуса обновляют по одной колонке.
