@@ -19,7 +19,7 @@ public sealed class TasksController
     /// <summary>Готовит страницу списка задач.</summary>
     [Route("GET", "/")]
     public async Task<ActionResult> Index() =>
-        new ViewResult("tasks.html", new TasksPage("Список задач", await _tasks.ListAsync()));
+        new ViewResult("tasks.html", new TasksPage("Мои задачи", await _tasks.ListAsync()));
 
     /// <summary>Готовит форму редактирования существующей задачи.</summary>
     [Route("GET", "/edit")]

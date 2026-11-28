@@ -15,6 +15,10 @@
                  Link="Views/%(Filename)%(Extension)"
                  CopyToOutputDirectory="PreserveNewest"
                  CopyToPublishDirectory="PreserveNewest" />
+        <Content Include="../TaskList.Presentation/Styles/tasklist.css"
+                 Link="Styles/tasklist.css"
+                 CopyToOutputDirectory="PreserveNewest"
+                 CopyToPublishDirectory="PreserveNewest" />
     </ItemGroup>
 
 </Project>

@@ -4,31 +4,46 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>@Model.Title</title>
+    <link rel="stylesheet" href="/styles/tasklist.css">
 </head>
 <body>
-    <h1>@Model.Title</h1>
-    <form method="post" action="/tasks/create">
-        <label>Название <input name="title" required></label>
-        <button type="submit">Добавить</button>
-    </form>
-    @if (Model.IsEmpty) {
-        <p>Задач пока нет</p>
-    }
-    <ul>
-        @foreach (var task in Model.Tasks) {
-            <li>
-                @if (task.IsCompleted) {<s>}@task.Title@if (task.IsCompleted) {</s>}
-                <a href="/tasks/edit?id=@task.Id">Переименовать</a>
-                <form method="post" action="/tasks/complete">
-                    <input type="hidden" name="id" value="@task.Id">
-                    <button type="submit">Выполнить</button>
-                </form>
-                <form method="post" action="/tasks/delete">
-                    <input type="hidden" name="id" value="@task.Id">
-                    <button type="submit">Удалить</button>
-                </form>
-            </li>
-        }
-    </ul>
+    <main class="page">
+        <h1>@Model.Title</h1>
+        <form class="create-form" method="post" action="/tasks/create">
+            <div class="field">
+                <label for="new-title">Название задачи</label>
+                <input id="new-title" name="title" required>
+            </div>
+            <button class="button button--primary" type="submit">Добавить</button>
+        </form>
+        <section class="panel task-panel" aria-label="Список задач">
+            @if (Model.IsEmpty) {
+                <p class="empty-state">Задач пока нет</p>
+            }
+            <ul class="task-list">
+                @foreach (var task in Model.Tasks) {
+                    <li class="task-row @if (task.IsCompleted) {task-row--completed}">
+                        <div class="task-main">
+                            @if (task.IsCompleted) {
+                                <span class="task-status" role="img" aria-label="Выполнена">✓</span>
+                            }
+                            <form class="task-complete" method="post" action="/tasks/complete" @if (task.IsCompleted) {hidden}>
+                                <input type="hidden" name="id" value="@task.Id">
+                                <button class="task-check" type="submit" aria-label="Отметить выполненной"><span aria-hidden="true">✓</span></button>
+                            </form>
+                            <span class="task-title">@if (task.IsCompleted) {<s>}@task.Title@if (task.IsCompleted) {</s>}</span>
+                        </div>
+                        <div class="task-actions">
+                            <a class="button button--quiet" href="/tasks/edit?id=@task.Id">Изменить</a>
+                            <form method="post" action="/tasks/delete">
+                                <input type="hidden" name="id" value="@task.Id">
+                                <button class="button button--danger" type="submit">Удалить</button>
+                            </form>
+                        </div>
+                    </li>
+                }
+            </ul>
+        </section>
+    </main>
 </body>
 </html>
