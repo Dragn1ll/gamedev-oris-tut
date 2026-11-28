@@ -1,5 +1,6 @@
 using System.Security.Cryptography;
 using TaskList.Application.Interfaces;
+using TaskList.Domain.Entities;
 
 namespace TaskList.Application.Services;
 
@@ -19,7 +20,8 @@ public sealed class AuthenticationService
             return false;
 
         var salt = RandomNumberGenerator.GetBytes(16);
-        return await _users.CreateAsync(login, salt, HashPassword(password, salt));
+        var account = new UserAccount(0, login, salt, HashPassword(password, salt));
+        return await _users.CreateAsync(account);
     }
 
     /// <summary>Возвращает ID пользователя, если пароль совпадает.</summary>

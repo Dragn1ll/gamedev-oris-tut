@@ -1,4 +1,4 @@
-using TaskList.Application.Models;
+using TaskList.Domain.Entities;
 
 namespace TaskList.Application.Interfaces;
 
@@ -6,8 +6,8 @@ namespace TaskList.Application.Interfaces;
 public interface IUserRepository
 {
     /// <summary>Создаёт пользователя и возвращает признак успеха.</summary>
-    Task<bool> CreateAsync(string login, byte[] salt, byte[] passwordHash);
+    Task<bool> CreateAsync(UserAccount account);
 
-    /// <summary>Возвращает данные для проверки пароля по логину.</summary>
-    Task<UserCredentials?> FindAsync(string login);
+    /// <summary>Возвращает учётную запись по логину.</summary>
+    Task<UserAccount?> FindAsync(string login);
 }
