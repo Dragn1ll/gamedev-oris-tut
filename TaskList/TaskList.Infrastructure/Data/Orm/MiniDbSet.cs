@@ -2,29 +2,38 @@ using Npgsql;
 
 namespace TaskList.Infrastructure.Data.Orm;
 
-/// <summary>Выполняет параметризованные операции по сопоставлению таблицы.</summary>
-internal sealed class MiniOrm<TEntity> where TEntity : class
+/// <summary>Представляет набор сущностей, сохранённых в таблице PostgreSQL.</summary>
+internal sealed class MiniDbSet<TEntity> where TEntity : class
 {
     private readonly NpgsqlDataSource _dataSource;
     private readonly TableMapping<TEntity> _mapping;
     private readonly string _table;
     private readonly string _key;
-    private readonly string _columns;
+    private readonly string _insertSql;
     private readonly string _selectSql;
 
     /// <summary>Подготавливает имена таблицы и колонок из сопоставления.</summary>
-    public MiniOrm(NpgsqlDataSource dataSource, TableMapping<TEntity> mapping)
+    public MiniDbSet(NpgsqlDataSource dataSource, TableMapping<TEntity> mapping)
     {
         _dataSource = dataSource;
         _mapping = mapping;
-        _table = Quote(mapping.TableName);
-        _key = Quote(mapping.KeyColumn);
-        _columns = string.Join(", ", mapping.Columns.Select(column => Quote(column.Name)));
-        _selectSql = $"SELECT {_key}, {_columns} FROM {_table}";
+        _table = mapping.Schema is { } schema
+            ? $"{Quote(schema)}.{Quote(mapping.TableName)}"
+            : Quote(mapping.TableName);
+        _key = Quote(mapping.Key.Name);
+        var columns = string.Join(", ", mapping.Columns.Select(column => Quote(column.Name)));
+        _selectSql = $"SELECT {columns} FROM {_table}";
+
+        var writable = mapping.WritableColumns;
+        var insertColumns = string.Join(", ", writable.Select(column => Quote(column.Name)));
+        var placeholders = string.Join(", ", Enumerable.Range(1, writable.Count).Select(index => $"${index}"));
+        _insertSql = writable.Count == 0
+            ? $"INSERT INTO {_table} DEFAULT VALUES RETURNING {_key}"
+            : $"INSERT INTO {_table} ({insertColumns}) VALUES ({placeholders}) RETURNING {_key}";
     }
 
     /// <summary>Читает записи в порядке первичного ключа.</summary>
-    public async Task<IReadOnlyList<TEntity>> ListAsync()
+    public async Task<IReadOnlyList<TEntity>> ToListAsync()
     {
         await using var connection = await _dataSource.OpenConnectionAsync();
         await using var command = new NpgsqlCommand($"{_selectSql} ORDER BY {_key}", connection);
@@ -37,7 +46,7 @@ internal sealed class MiniOrm<TEntity> where TEntity : class
     }
 
     /// <summary>Читает запись по ключу или возвращает null.</summary>
-    public async Task<TEntity?> GetByIdAsync(int id)
+    public async Task<TEntity?> FindAsync(int id)
     {
         await using var connection = await _dataSource.OpenConnectionAsync();
         await using var command = new NpgsqlCommand($"{_selectSql} WHERE {_key} = $1", connection);
@@ -47,13 +56,11 @@ internal sealed class MiniOrm<TEntity> where TEntity : class
     }
 
     /// <summary>Вставляет значения сущности и возвращает сгенерированный ключ.</summary>
-    public async Task<int> InsertAsync(TEntity entity)
+    public async Task<int> AddAsync(TEntity entity)
     {
-        var placeholders = string.Join(", ", Enumerable.Range(1, _mapping.Columns.Count).Select(index => $"${index}"));
         await using var connection = await _dataSource.OpenConnectionAsync();
-        await using var command = new NpgsqlCommand(
-            $"INSERT INTO {_table} ({_columns}) VALUES ({placeholders}) RETURNING {_key}", connection);
-        foreach (var column in _mapping.Columns)
+        await using var command = new NpgsqlCommand(_insertSql, connection);
+        foreach (var column in _mapping.WritableColumns)
             AddParameter(command, column.ReadValue(entity));
 
         return await command.ExecuteScalarAsync() is int id
@@ -62,13 +69,17 @@ internal sealed class MiniOrm<TEntity> where TEntity : class
     }
 
     /// <summary>Обновляет выбранные колонки и сообщает, была ли затронута запись.</summary>
-    public async Task<bool> UpdateAsync(int id, params (ColumnMapping<TEntity> Column, object Value)[] changes)
+    public async Task<bool> UpdateAsync(int id, params (string PropertyName, object? Value)[] changes)
     {
-        if (changes.Length == 0 || changes.Any(change => !_mapping.Columns.Contains(change.Column)))
-            throw new ArgumentException("Укажи колонки из сопоставления таблицы.", nameof(changes));
+        if (changes.Length == 0)
+            throw new ArgumentException("Укажи хотя бы одно свойство для обновления.", nameof(changes));
 
-        var assignments = string.Join(", ", changes.Select((change, index) =>
-            $"{Quote(change.Column.Name)} = ${index + 1}"));
+        var columns = changes.Select(change => _mapping.GetColumn(change.PropertyName)).ToArray();
+        if (columns.Contains(_mapping.Key))
+            throw new ArgumentException("Первичный ключ нельзя обновить.", nameof(changes));
+
+        var assignments = string.Join(", ", columns.Select((column, index) =>
+            $"{Quote(column.Name)} = ${index + 1}"));
         await using var connection = await _dataSource.OpenConnectionAsync();
         await using var command = new NpgsqlCommand(
             $"UPDATE {_table} SET {assignments} WHERE {_key} = ${changes.Length + 1}", connection);
@@ -80,7 +91,7 @@ internal sealed class MiniOrm<TEntity> where TEntity : class
     }
 
     /// <summary>Удаляет запись по ключу и возвращает признак удаления.</summary>
-    public async Task<bool> DeleteAsync(int id)
+    public async Task<bool> RemoveAsync(int id)
     {
         await using var connection = await _dataSource.OpenConnectionAsync();
         await using var command = new NpgsqlCommand($"DELETE FROM {_table} WHERE {_key} = $1", connection);
@@ -89,8 +100,8 @@ internal sealed class MiniOrm<TEntity> where TEntity : class
     }
 
     /// <summary>Добавляет значение позиционного параметра.</summary>
-    private static void AddParameter(NpgsqlCommand command, object value) =>
-        command.Parameters.Add(new NpgsqlParameter { Value = value });
+    private static void AddParameter(NpgsqlCommand command, object? value) =>
+        command.Parameters.Add(new NpgsqlParameter { Value = value ?? DBNull.Value });
 
     /// <summary>Заключает имя таблицы или колонки в кавычки PostgreSQL.</summary>
     private static string Quote(string identifier) => "\"" + identifier.Replace("\"", "\"\"") + "\"";

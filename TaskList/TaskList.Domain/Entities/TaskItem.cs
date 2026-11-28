@@ -1,8 +1,11 @@
+using System.ComponentModel.DataAnnotations;
+
 namespace TaskList.Domain.Entities;
 
 /// <summary>Представляет задачу в списке.</summary>
 public class TaskItem
 {
+    [Key]
     public int Id { get; }
     public string Title { get; private set; }
     public bool IsCompleted { get; private set; }

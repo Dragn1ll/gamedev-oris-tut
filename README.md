@@ -36,10 +36,19 @@ dotnet build TaskList/TaskList.Infrastructure/TaskList.Infrastructure.csproj
 createuser -U postgres -P tasklist_user
 createdb -U postgres -O tasklist_user tasklist_dev
 psql -h localhost -U tasklist_user -d tasklist_dev -v ON_ERROR_STOP=1 \
-  -f TaskList/TaskList.Infrastructure/Sql/schema.sql
+  -f TaskList/TaskList.Infrastructure/Data/Sql/schema.sql
 ```
 
-Схему можно применить повторно. Она сохраняет существующие задачи. Пример строки подключения для конструктора `PostgresTaskRepository`:
+Для новой базы используй `schema.sql`. Он создаёт таблицу `"TaskItem"` и допускает повторный запуск.
+
+Для существующей базы с таблицей `tasks` один раз примени миграцию вместо `schema.sql`. Она переименует таблицу и колонки в одной транзакции, сохранив записи, первичный ключ и генерацию ID.
+
+```sh
+psql -h localhost -U tasklist_user -d tasklist_dev -v ON_ERROR_STOP=1 \
+  -f TaskList/TaskList.Infrastructure/Data/Sql/rename_tasks_to_task_item.sql
+```
+
+Пример строки подключения для конструктора `PostgresTaskRepository`:
 
 ```text
 Host=localhost;Port=5432;Database=tasklist_dev;Username=tasklist_user;Password=example_password

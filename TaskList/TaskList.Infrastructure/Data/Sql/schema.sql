@@ -1,5 +1,5 @@
-CREATE TABLE IF NOT EXISTS tasks (
-    id integer GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-    title text NOT NULL,
-    is_completed boolean NOT NULL DEFAULT false
+CREATE TABLE IF NOT EXISTS "TaskItem" (
+    "Id" integer GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    "Title" text NOT NULL,
+    "IsCompleted" boolean NOT NULL DEFAULT false
 );
