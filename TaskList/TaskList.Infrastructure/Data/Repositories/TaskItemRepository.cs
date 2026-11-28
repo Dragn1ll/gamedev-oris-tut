@@ -15,24 +15,24 @@ public sealed class TaskItemRepository : ITaskRepository, IAsyncDisposable
     }
 
     /// <summary>Возвращает задачи в порядке ID.</summary>
-    public Task<IReadOnlyList<TaskItem>> ListAsync() => _context.Tasks.ToListAsync();
+    public Task<IReadOnlyList<TaskItem>> ListAsync(int userId) => _context.Tasks.ToListAsync(userId);
 
     /// <summary>Возвращает отдельный экземпляр задачи или null.</summary>
-    public Task<TaskItem?> GetByIdAsync(int id) => _context.Tasks.FindAsync(id);
+    public Task<TaskItem?> GetByIdAsync(int userId, int id) => _context.Tasks.FindAsync(userId, id);
 
     /// <summary>Вставляет задачу и возвращает ID, назначенный PostgreSQL.</summary>
-    public Task<int> AddAsync(TaskItem task) => _context.Tasks.AddAsync(task);
+    public Task<int> AddAsync(int userId, TaskItem task) => _context.Tasks.AddAsync(userId, task);
 
     /// <summary>Обновляет только название существующей задачи.</summary>
-    public Task<bool> UpdateTitleAsync(int id, string title) =>
-        _context.Tasks.UpdateAsync(id, (nameof(TaskItem.Title), new TaskItem(title).Title));
+    public Task<bool> UpdateTitleAsync(int userId, int id, string title) =>
+        _context.Tasks.UpdateAsync(userId, id, (nameof(TaskItem.Title), new TaskItem(title).Title));
 
     /// <summary>Обновляет только статус существующей задачи.</summary>
-    public Task<bool> UpdateCompletionAsync(int id, bool isCompleted) =>
-        _context.Tasks.UpdateAsync(id, (nameof(TaskItem.IsCompleted), isCompleted));
+    public Task<bool> UpdateCompletionAsync(int userId, int id, bool isCompleted) =>
+        _context.Tasks.UpdateAsync(userId, id, (nameof(TaskItem.IsCompleted), isCompleted));
 
     /// <summary>Удаляет задачу и возвращает признак удаления.</summary>
-    public Task<bool> DeleteAsync(int id) => _context.Tasks.RemoveAsync(id);
+    public Task<bool> DeleteAsync(int userId, int id) => _context.Tasks.RemoveAsync(userId, id);
 
     /// <summary>Освобождает источник соединений PostgreSQL.</summary>
     public ValueTask DisposeAsync() => _context.DisposeAsync();

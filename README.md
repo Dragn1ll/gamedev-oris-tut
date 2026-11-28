@@ -17,6 +17,10 @@ docker compose ps
 
 Все настройки Compose заданы в `compose.yaml`. Сервис `app` получает встроенный JSON как `/app/appsettings.json`, слушает `http://+:8080/` и подключается к `db:5432`. Имя базы, пользователь и учебный пароль совпадают со значениями в `db.environment`. При изменении реквизитов обнови оба блока.
 
+### Вход и сессия
+
+Открой `/register`, создай учётную запись, затем войди на `/login`. Вход выдаёт cookie `sessionToken` на восемь часов. Сессии хранятся в памяти хоста, поэтому после его перезапуска нужно войти снова. Кнопка «Выйти» отзывает текущую сессию. После входа в списке доступны только задачи текущего пользователя.
+
 ### Обновление существующей базы Compose
 
 PostgreSQL запускает скрипты из `/docker-entrypoint-initdb.d/` только при инициализации пустого тома. Если том уже содержит старую таблицу `tasks`, запусти базу и один раз примени миграцию вручную:
@@ -25,10 +29,27 @@ PostgreSQL запускает скрипты из `/docker-entrypoint-initdb.d/`
 docker compose up -d db
 docker compose exec -T db sh -c 'exec psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -v ON_ERROR_STOP=1' \
   < TaskList/TaskList.Infrastructure/Data/Sql/rename_tasks_to_task_item.sql
-docker compose up --build -d
 ```
 
 Если база уже содержит таблицу `"TaskItem"`, миграция имён не нужна. Для инициализированной базы без таблиц можно той же командой `psql` применить `schema.sql`.
+
+Если таблица `"TaskItem"` уже создана по старой схеме, добавь учётные записи и владельцев перед запуском новой версии:
+
+```sh
+docker compose up -d db
+docker compose exec -T db sh -c 'exec psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -v ON_ERROR_STOP=1' \
+  < TaskList/TaskList.Infrastructure/Data/Sql/add_authentication.sql
+docker compose up --build -d
+```
+
+Миграция сохраняет старые задачи без владельца. Такие задачи скрыты от всех пользователей до явного назначения владельца. Зарегистрируй нужного пользователя, затем в `psql` укажи его логин и проверенные идентификаторы задач. Пример для одной задачи:
+
+```sql
+UPDATE "TaskItem" AS task
+SET "OwnerId" = account."Id"
+FROM "UserAccount" AS account
+WHERE account."Login" = 'example_user' AND task."Id" = 42 AND task."OwnerId" IS NULL;
+```
 
 ### Как проходит POST /tasks/edit
 
@@ -61,6 +82,8 @@ psql -h localhost -U tasklist_user -d tasklist_dev -v ON_ERROR_STOP=1 \
 psql -h localhost -U tasklist_user -d tasklist_dev -v ON_ERROR_STOP=1 \
   -f TaskList/TaskList.Infrastructure/Data/Sql/rename_tasks_to_task_item.sql
 ```
+
+Для уже существующей таблицы `"TaskItem"` примени `add_authentication.sql` командой `psql` выше, заменив путь к скрипту. Для новой базы достаточно `schema.sql`.
 
 Для запуска вне Docker настрой `HttpPrefix` и `ConnectionString` в `TaskList/TaskList.Web/appsettings.json`. По умолчанию хост слушает `http://localhost:8080/` и подключается к локальной PostgreSQL на порту `5432` с учебными реквизитами. При сборке и публикации файл копируется рядом с приложением, откуда хост его и читает.
 

@@ -6,21 +6,21 @@ namespace TaskList.Application.Interfaces;
 public interface ITaskRepository
 {
     /// <summary>Возвращает список задач.</summary>
-    Task<IReadOnlyList<TaskItem>> ListAsync();
+    Task<IReadOnlyList<TaskItem>> ListAsync(int userId);
 
     /// <summary>Возвращает отдельный экземпляр задачи или null, если задачи нет.</summary>
     /// <remarks>Изменения экземпляра сохраняются только через методы репозитория.</remarks>
-    Task<TaskItem?> GetByIdAsync(int id);
+    Task<TaskItem?> GetByIdAsync(int userId, int id);
 
     /// <summary>Сохраняет новую задачу и возвращает назначенный хранилищем ID.</summary>
-    Task<int> AddAsync(TaskItem task);
+    Task<int> AddAsync(int userId, TaskItem task);
 
     /// <summary>Обновляет только название и возвращает false, если задачи нет.</summary>
-    Task<bool> UpdateTitleAsync(int id, string title);
+    Task<bool> UpdateTitleAsync(int userId, int id, string title);
 
     /// <summary>Обновляет только статус и возвращает false, если задачи нет.</summary>
-    Task<bool> UpdateCompletionAsync(int id, bool isCompleted);
+    Task<bool> UpdateCompletionAsync(int userId, int id, bool isCompleted);
 
     /// <summary>Возвращает true, если задача удалена.</summary>
-    Task<bool> DeleteAsync(int id);
+    Task<bool> DeleteAsync(int userId, int id);
 }

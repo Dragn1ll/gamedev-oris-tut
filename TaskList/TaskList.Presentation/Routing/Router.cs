@@ -4,6 +4,7 @@ using System.Net.Http.Headers;
 using System.Reflection;
 using TaskList.Presentation.Binding;
 using TaskList.Presentation.Http;
+using TaskList.Presentation.Middleware;
 using TaskList.Presentation.Results;
 
 namespace TaskList.Presentation.Routing;
@@ -11,7 +12,7 @@ namespace TaskList.Presentation.Routing;
 /// <summary>Находит действия контроллеров по HTTP-методу и пути.</summary>
 public sealed class Router
 {
-    private readonly Dictionary<(string Method, string Path), Func<RequestContext, Task<ActionResult>>> _routes = new();
+    private readonly Dictionary<(string Method, string Path), (Func<RequestContext, Task<ActionResult>> Handler, bool RequiresAuthorization)> _routes = new();
     private readonly ActionResultExecutor _executor;
 
     /// <summary>Задаёт обработчик результатов действий.</summary>
@@ -25,14 +26,16 @@ public sealed class Router
     {
         var type = controller.GetType();
         var prefix = type.GetCustomAttribute<RoutePrefixAttribute>()?.Path.Trim('/') ?? "";
-        var pending = new Dictionary<(string Method, string Path), Func<RequestContext, Task<ActionResult>>>();
+        var pending = new Dictionary<(string Method, string Path), (Func<RequestContext, Task<ActionResult>> Handler, bool RequiresAuthorization)>();
+        var authorizeController = type.IsDefined(typeof(AuthorizeAttribute), inherit: true);
         foreach (var action in type.GetMethods(BindingFlags.Public | BindingFlags.Instance))
         {
             foreach (var route in action.GetCustomAttributes<RouteAttribute>())
             {
                 var path = "/" + string.Join("/", new[] { prefix, route.Path.Trim('/') }.Where(part => part.Length > 0));
                 var key = (route.Method.ToUpperInvariant(), path);
-                if (_routes.ContainsKey(key) || !pending.TryAdd(key, BindAction(controller, action)))
+                if (_routes.ContainsKey(key) || !pending.TryAdd(key, (BindAction(controller, action),
+                    authorizeController || action.IsDefined(typeof(AuthorizeAttribute), inherit: true))))
                     throw new InvalidOperationException($"Маршрут {key.Item1} {path} уже зарегистрирован.");
             }
         }
@@ -41,11 +44,17 @@ public sealed class Router
             _routes.Add(entry.Key, entry.Value);
     }
 
+    /// <summary>Возвращает признак защиты или null для неизвестного маршрута.</summary>
+    internal bool? RequiresAuthorization(RequestContext request) =>
+        _routes.TryGetValue((request.Method.ToUpperInvariant(), request.Path), out var route)
+            ? route.RequiresAuthorization
+            : null;
+
     /// <summary>Выполняет действие маршрута и преобразует его результат в ответ.</summary>
     public async Task<HttpResponse> DispatchAsync(RequestContext request)
     {
         var result = _routes.TryGetValue((request.Method.ToUpperInvariant(), request.Path), out var handler)
-            ? await handler(request)
+            ? await handler.Handler(request)
             : new StatusResult(404, "Страница не найдена");
         return await _executor.ExecuteAsync(result);
     }
@@ -58,6 +67,10 @@ public sealed class Router
         for (var i = 0; i < parameters.Length; i++)
         {
             var parameter = parameters[i];
+            if (parameter.ParameterType == typeof(RequestContext) &&
+                !fromForm[i] && !parameter.IsDefined(typeof(FromQueryAttribute)))
+                continue;
+
             if (fromForm[i] == parameter.IsDefined(typeof(FromQueryAttribute)) ||
                 (parameter.ParameterType != typeof(int) && parameter.ParameterType != typeof(string)))
                 throw new InvalidOperationException($"Неподдерживаемый параметр {action.Name}.{parameter.Name}.");
@@ -82,6 +95,12 @@ public sealed class Router
             var arguments = new object[parameters.Length];
             for (var i = 0; i < parameters.Length; i++)
             {
+                if (parameters[i].ParameterType == typeof(RequestContext))
+                {
+                    arguments[i] = request;
+                    continue;
+                }
+
                 var name = parameters[i].Name!;
                 var value = fromForm[i] ? form!.GetValueOrDefault(name) : request.Query[name];
                 if (value is null)

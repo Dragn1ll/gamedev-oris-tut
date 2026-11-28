@@ -74,7 +74,11 @@ internal sealed class HttpListenerHost
         {
             var incoming = context.Request;
             var request = new RequestContext(incoming.HttpMethod, incoming.Url!.AbsolutePath,
-                incoming.QueryString, incoming.Headers, incoming.InputStream);
+                incoming.QueryString, incoming.Headers, incoming.InputStream)
+            {
+                IsSecureConnection = incoming.IsSecureConnection,
+                ServerOrigin = incoming.Url.GetLeftPart(UriPartial.Authority)
+            };
             var response = await _pipeline.HandleAsync(request);
             await ResponseWriter.WriteAsync(context.Response, response);
         }

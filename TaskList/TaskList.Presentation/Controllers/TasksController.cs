@@ -1,6 +1,8 @@
 using TaskList.Application.Results;
 using TaskList.Application.Services;
 using TaskList.Presentation.Binding;
+using TaskList.Presentation.Http;
+using TaskList.Presentation.Middleware;
 using TaskList.Presentation.Results;
 using TaskList.Presentation.Routing;
 using TaskList.Presentation.ViewModels;
@@ -8,6 +10,7 @@ using TaskList.Presentation.ViewModels;
 namespace TaskList.Presentation.Controllers;
 
 /// <summary>Обрабатывает просмотр и изменение задач через HTML-формы.</summary>
+[Authorize]
 [RoutePrefix("/tasks")]
 public sealed class TasksController
 {
@@ -18,39 +21,39 @@ public sealed class TasksController
 
     /// <summary>Готовит страницу списка задач.</summary>
     [Route("GET", "/")]
-    public async Task<ActionResult> Index() =>
-        new ViewResult("tasks.html", new TasksPage("Мои задачи", await _tasks.ListAsync()));
+    public async Task<ActionResult> Index(RequestContext request) =>
+        new ViewResult("tasks.html", new TasksPage("Мои задачи", await _tasks.ListAsync(request.UserId!.Value)));
 
     /// <summary>Готовит форму редактирования существующей задачи.</summary>
     [Route("GET", "/edit")]
-    public async Task<ActionResult> Edit([FromQuery] int id)
+    public async Task<ActionResult> Edit(RequestContext request, [FromQuery] int id)
     {
         if (id <= 0)
             return InvalidId();
 
-        var task = await _tasks.GetByIdAsync(id);
+        var task = await _tasks.GetByIdAsync(request.UserId!.Value, id);
         return task is null ? MissingTask() : new ViewResult("task-edit.html", task);
     }
 
     /// <summary>Создаёт задачу по названию из формы.</summary>
     [Route("POST", "/create")]
-    public async Task<ActionResult> Create([FromForm] string title) =>
-        ToActionResult((await _tasks.CreateAsync(title)).Status);
+    public async Task<ActionResult> Create(RequestContext request, [FromForm] string title) =>
+        ToActionResult((await _tasks.CreateAsync(request.UserId!.Value, title)).Status);
 
     /// <summary>Переименовывает задачу по данным формы.</summary>
     [Route("POST", "/edit")]
-    public async Task<ActionResult> Rename([FromForm] int id, [FromForm] string title) =>
-        id <= 0 ? InvalidId() : ToActionResult(await _tasks.RenameAsync(id, title));
+    public async Task<ActionResult> Rename(RequestContext request, [FromForm] int id, [FromForm] string title) =>
+        id <= 0 ? InvalidId() : ToActionResult(await _tasks.RenameAsync(request.UserId!.Value, id, title));
 
     /// <summary>Отмечает задачу выполненной.</summary>
     [Route("POST", "/complete")]
-    public async Task<ActionResult> Complete([FromForm] int id) =>
-        id <= 0 ? InvalidId() : ToActionResult(await _tasks.CompleteAsync(id));
+    public async Task<ActionResult> Complete(RequestContext request, [FromForm] int id) =>
+        id <= 0 ? InvalidId() : ToActionResult(await _tasks.CompleteAsync(request.UserId!.Value, id));
 
     /// <summary>Удаляет задачу по ID из формы.</summary>
     [Route("POST", "/delete")]
-    public async Task<ActionResult> Delete([FromForm] int id) =>
-        id <= 0 ? InvalidId() : ToActionResult(await _tasks.DeleteAsync(id));
+    public async Task<ActionResult> Delete(RequestContext request, [FromForm] int id) =>
+        id <= 0 ? InvalidId() : ToActionResult(await _tasks.DeleteAsync(request.UserId!.Value, id));
 
     /// <summary>Преобразует результат сценария в результат HTTP-действия.</summary>
     private static ActionResult ToActionResult(TaskOperationResult result) => result switch

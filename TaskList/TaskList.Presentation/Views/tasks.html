@@ -9,6 +9,9 @@
 <body>
     <main class="page">
         <h1>@Model.Title</h1>
+        <form method="post" action="/logout">
+            <button class="button button--quiet" type="submit">Выйти</button>
+        </form>
         <form class="create-form" method="post" action="/tasks/create">
             <div class="field">
                 <label for="new-title">Название задачи</label>

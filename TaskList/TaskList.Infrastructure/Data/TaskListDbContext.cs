@@ -20,7 +20,7 @@ internal sealed class TaskListDbContext : IAsyncDisposable
             table.ReadValue<bool>(row, nameof(TaskItem.IsCompleted))));
 
         _dataSource = NpgsqlDataSource.Create(connectionString);
-        Tasks = new MiniDbSet<TaskItem>(_dataSource, mapping);
+        Tasks = new MiniDbSet<TaskItem>(_dataSource, mapping, "OwnerId");
     }
 
     /// <summary>Асинхронно освобождает источник соединений PostgreSQL.</summary>

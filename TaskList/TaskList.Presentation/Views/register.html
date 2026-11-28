@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Регистрация — TaskList</title>
+    <link rel="stylesheet" href="/styles/tasklist.css">
+</head>
+<body>
+    <main class="page">
+        <div class="panel edit-panel">
+            <h1>Регистрация</h1>
+            @if (Model.HasError) {<p role="alert">@Model.Error</p>}
+            <p>Логин: 3–40 латинских букв, цифр или подчёркиваний. Пароль: от 8 до 128 символов.</p>
+            <form class="edit-form" method="post" action="/register">
+                <div class="field">
+                    <label for="login">Логин</label>
+                    <input id="login" name="login" autocomplete="username" maxlength="40" required>
+                </div>
+                <div class="field">
+                    <label for="password">Пароль</label>
+                    <input id="password" name="password" type="password" autocomplete="new-password" maxlength="128" required>
+                </div>
+                <div class="form-actions">
+                    <button class="button button--primary" type="submit">Зарегистрироваться</button>
+                    <a class="button button--quiet" href="/login">Вернуться ко входу</a>
+                </div>
+            </form>
+        </div>
+    </main>
+</body>
+</html>
