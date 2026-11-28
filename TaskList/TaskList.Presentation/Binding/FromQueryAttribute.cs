@@ -1,4 +1,4 @@
-namespace TaskList.Presentation.Routing;
+namespace TaskList.Presentation.Binding;
 
 /// <summary>Задаёт источник значения параметра действия.</summary>
 [AttributeUsage(AttributeTargets.Parameter)]

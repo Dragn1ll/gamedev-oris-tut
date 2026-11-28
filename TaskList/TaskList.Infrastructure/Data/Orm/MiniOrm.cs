@@ -1,6 +1,6 @@
 using Npgsql;
 
-namespace TaskList.Infrastructure.Orm;
+namespace TaskList.Infrastructure.Data.Orm;
 
 /// <summary>Выполняет параметризованные операции по сопоставлению таблицы.</summary>
 internal sealed class MiniOrm<TEntity> where TEntity : class
@@ -49,7 +49,7 @@ internal sealed class MiniOrm<TEntity> where TEntity : class
     /// <summary>Вставляет значения сущности и возвращает сгенерированный ключ.</summary>
     public async Task<int> InsertAsync(TEntity entity)
     {
-        string placeholders = string.Join(", ", Enumerable.Range(1, _mapping.Columns.Count).Select(index => $"${index}"));
+        var placeholders = string.Join(", ", Enumerable.Range(1, _mapping.Columns.Count).Select(index => $"${index}"));
         await using var connection = await _dataSource.OpenConnectionAsync();
         await using var command = new NpgsqlCommand(
             $"INSERT INTO {_table} ({_columns}) VALUES ({placeholders}) RETURNING {_key}", connection);

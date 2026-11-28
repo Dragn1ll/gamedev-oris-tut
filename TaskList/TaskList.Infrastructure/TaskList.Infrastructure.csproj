@@ -9,4 +9,7 @@
     <ProjectReference Include="../TaskList.Application/TaskList.Application.csproj" />
     <ProjectReference Include="../TaskList.Domain/TaskList.Domain.csproj" />
   </ItemGroup>
+  <ItemGroup>
+    <Folder Include="Data\" />
+  </ItemGroup>
 </Project>

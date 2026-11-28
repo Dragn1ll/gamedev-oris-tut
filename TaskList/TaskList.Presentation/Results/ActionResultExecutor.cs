@@ -1,4 +1,5 @@
-using TaskList.Presentation.Views;
+using TaskList.Presentation.Http;
+using TaskList.Presentation.Templating;
 
 namespace TaskList.Presentation.Results;
 
@@ -18,8 +19,8 @@ public sealed class ActionResultExecutor
     /// <summary>Загружает шаблон из выходной папки приложения и формирует HTML.</summary>
     private static async Task<HttpResponse> RenderViewAsync(ViewResult view)
     {
-        string path = Path.Combine(AppContext.BaseDirectory, "Views", view.TemplateName);
-        string template = await File.ReadAllTextAsync(path);
+        var path = Path.Combine(AppContext.BaseDirectory, "Views", view.TemplateName);
+        var template = await File.ReadAllTextAsync(path);
         return new HttpResponse(200, new Dictionary<string, string> { ["Content-Type"] = "text/html; charset=utf-8" },
             HtmlTemplate.Render(template, view.Model));
     }

@@ -1,9 +1,9 @@
 using Npgsql;
-using TaskList.Application;
-using TaskList.Domain;
-using TaskList.Infrastructure.Orm;
+using TaskList.Application.Interfaces;
+using TaskList.Domain.Entities;
+using TaskList.Infrastructure.Data.Orm;
 
-namespace TaskList.Infrastructure;
+namespace TaskList.Infrastructure.Data.Repositories;
 
 /// <summary>Хранит задачи в PostgreSQL через мини-ORM.</summary>
 public sealed class PostgresTaskRepository : ITaskRepository, IAsyncDisposable

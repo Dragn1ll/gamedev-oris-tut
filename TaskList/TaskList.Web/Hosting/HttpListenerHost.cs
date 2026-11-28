@@ -1,7 +1,9 @@
 using System.Net;
-using TaskList.Presentation;
+using TaskList.Presentation.Http;
+using TaskList.Presentation.Middleware;
+using TaskList.Web.Http;
 
-namespace TaskList.Web;
+namespace TaskList.Web.Hosting;
 
 /// <summary>Принимает HTTP-запросы и передаёт их в конвейер Presentation.</summary>
 internal sealed class HttpListenerHost
@@ -33,7 +35,7 @@ internal sealed class HttpListenerHost
             listener.Start();
             Console.WriteLine($"Сервер слушает {prefix}");
 
-            Task serving = ServeAsync(listener);
+            var serving = ServeAsync(listener);
             if (await Task.WhenAny(serving, shutdown.Task) == shutdown.Task)
                 listener.Stop();
 

@@ -1,7 +1,7 @@
 using TaskList.Presentation.Results;
 using TaskList.Presentation.Routing;
 
-namespace TaskList.Presentation;
+namespace TaskList.Presentation.Controllers;
 
 /// <summary>Обрабатывает запрос к главной странице.</summary>
 public sealed class HomeController

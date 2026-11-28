@@ -1,6 +1,6 @@
-using TaskList.Domain;
+using TaskList.Domain.Entities;
 
-namespace TaskList.Application;
+namespace TaskList.Application.Interfaces;
 
 /// <summary>Определяет операции хранения задач.</summary>
 public interface ITaskRepository

@@ -1,6 +1,6 @@
-using TaskList.Application;
+using TaskList.Application.Models;
 
-namespace TaskList.Presentation.Views;
+namespace TaskList.Presentation.ViewModels;
 
 /// <summary>Содержит заголовок и задачи для страницы списка.</summary>
 internal sealed record TasksPage(string Title, IReadOnlyList<TaskDetails> Tasks)

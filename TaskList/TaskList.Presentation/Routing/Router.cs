@@ -2,6 +2,8 @@ using System.Globalization;
 using System.Net;
 using System.Net.Http.Headers;
 using System.Reflection;
+using TaskList.Presentation.Binding;
+using TaskList.Presentation.Http;
 using TaskList.Presentation.Results;
 
 namespace TaskList.Presentation.Routing;
@@ -9,43 +11,43 @@ namespace TaskList.Presentation.Routing;
 /// <summary>Находит действия контроллеров по HTTP-методу и пути.</summary>
 public sealed class Router
 {
-    private readonly Dictionary<(string Method, string Path), Func<RequestContext, Task<ActionResult>>> routes = new();
-    private readonly ActionResultExecutor executor;
+    private readonly Dictionary<(string Method, string Path), Func<RequestContext, Task<ActionResult>>> _routes = new();
+    private readonly ActionResultExecutor _executor;
 
     /// <summary>Задаёт обработчик результатов действий.</summary>
     public Router(ActionResultExecutor executor)
     {
-        this.executor = executor;
+        _executor = executor;
     }
 
     /// <summary>Регистрирует публичные методы контроллера с атрибутом маршрута.</summary>
     public void Register(object controller)
     {
         var type = controller.GetType();
-        string prefix = type.GetCustomAttribute<RoutePrefixAttribute>()?.Path.Trim('/') ?? "";
+        var prefix = type.GetCustomAttribute<RoutePrefixAttribute>()?.Path.Trim('/') ?? "";
         var pending = new Dictionary<(string Method, string Path), Func<RequestContext, Task<ActionResult>>>();
         foreach (var action in type.GetMethods(BindingFlags.Public | BindingFlags.Instance))
         {
             foreach (var route in action.GetCustomAttributes<RouteAttribute>())
             {
-                string path = "/" + string.Join("/", new[] { prefix, route.Path.Trim('/') }.Where(part => part.Length > 0));
+                var path = "/" + string.Join("/", new[] { prefix, route.Path.Trim('/') }.Where(part => part.Length > 0));
                 var key = (route.Method.ToUpperInvariant(), path);
-                if (routes.ContainsKey(key) || !pending.TryAdd(key, BindAction(controller, action)))
+                if (_routes.ContainsKey(key) || !pending.TryAdd(key, BindAction(controller, action)))
                     throw new InvalidOperationException($"Маршрут {key.Item1} {path} уже зарегистрирован.");
             }
         }
 
         foreach (var entry in pending)
-            routes.Add(entry.Key, entry.Value);
+            _routes.Add(entry.Key, entry.Value);
     }
 
     /// <summary>Выполняет действие маршрута и преобразует его результат в ответ.</summary>
     public async Task<HttpResponse> DispatchAsync(RequestContext request)
     {
-        var result = routes.TryGetValue((request.Method.ToUpperInvariant(), request.Path), out var handler)
+        var result = _routes.TryGetValue((request.Method.ToUpperInvariant(), request.Path), out var handler)
             ? await handler(request)
             : new StatusResult(404, "Страница не найдена");
-        return await executor.ExecuteAsync(result);
+        return await _executor.ExecuteAsync(result);
     }
 
     /// <summary>Проверяет параметры действия и создаёт обработчик их привязки.</summary>
@@ -53,7 +55,7 @@ public sealed class Router
     {
         var parameters = action.GetParameters();
         var fromForm = parameters.Select(parameter => parameter.IsDefined(typeof(FromFormAttribute))).ToArray();
-        for (int i = 0; i < parameters.Length; i++)
+        for (var i = 0; i < parameters.Length; i++)
         {
             var parameter = parameters[i];
             if (fromForm[i] == parameter.IsDefined(typeof(FromQueryAttribute)) ||
@@ -64,7 +66,7 @@ public sealed class Router
         if (action.ReturnType != typeof(Task<ActionResult>))
             throw new InvalidOperationException($"Действие {action.Name} должно возвращать Task<ActionResult>.");
 
-        bool needsForm = fromForm.Contains(true);
+        var needsForm = fromForm.Contains(true);
         return async request =>
         {
             Dictionary<string, string>? form = null;
@@ -78,16 +80,16 @@ public sealed class Router
             }
 
             var arguments = new object[parameters.Length];
-            for (int i = 0; i < parameters.Length; i++)
+            for (var i = 0; i < parameters.Length; i++)
             {
-                string name = parameters[i].Name!;
-                string? value = fromForm[i] ? form!.GetValueOrDefault(name) : request.Query[name];
+                var name = parameters[i].Name!;
+                var value = fromForm[i] ? form!.GetValueOrDefault(name) : request.Query[name];
                 if (value is null)
                     return new StatusResult(400, $"Отсутствует параметр «{name}»");
 
                 if (parameters[i].ParameterType == typeof(int))
                 {
-                    if (!int.TryParse(value, NumberStyles.Integer, CultureInfo.InvariantCulture, out int number))
+                    if (!int.TryParse(value, NumberStyles.Integer, CultureInfo.InvariantCulture, out var number))
                         return new StatusResult(400, $"Параметр «{name}» должен быть целым числом");
 
                     arguments[i] = number;
@@ -108,9 +110,9 @@ public sealed class Router
     {
         using var reader = new StreamReader(body, leaveOpen: true);
         var fields = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
-        foreach (string field in (await reader.ReadToEndAsync()).Split('&', StringSplitOptions.RemoveEmptyEntries))
+        foreach (var field in (await reader.ReadToEndAsync()).Split('&', StringSplitOptions.RemoveEmptyEntries))
         {
-            string[] pair = field.Split('=', 2);
+            var pair = field.Split('=', 2);
             fields[WebUtility.UrlDecode(pair[0])] = pair.Length == 2 ? WebUtility.UrlDecode(pair[1]) : "";
         }
 

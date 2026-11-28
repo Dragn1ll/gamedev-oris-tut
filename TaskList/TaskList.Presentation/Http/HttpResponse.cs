@@ -1,4 +1,4 @@
-namespace TaskList.Presentation;
+namespace TaskList.Presentation.Http;
 
 /// <summary>Содержит статус, заголовки и тело подготовленного ответа.</summary>
 public sealed record HttpResponse(int StatusCode, IReadOnlyDictionary<string, string> Headers, string Body)

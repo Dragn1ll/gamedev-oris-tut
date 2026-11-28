@@ -4,7 +4,7 @@ using System.Reflection;
 using System.Text;
 using System.Text.RegularExpressions;
 
-namespace TaskList.Presentation.Views;
+namespace TaskList.Presentation.Templating;
 
 /// <summary>Подставляет данные и выполняет директивы HTML-шаблона.</summary>
 internal static class HtmlTemplate
@@ -12,7 +12,7 @@ internal static class HtmlTemplate
     /// <summary>Формирует HTML из шаблона и модели.</summary>
     public static string Render(string template, object model)
     {
-        List<Part> parts = new Parser(template).ReadBlock();
+        var parts = new Parser(template).ReadBlock();
         var html = new StringBuilder();
         RenderBlock(parts, new Scope("Model", model, null), html);
         return html.ToString();
@@ -21,7 +21,7 @@ internal static class HtmlTemplate
     /// <summary>Выводит части блока в текущей области видимости.</summary>
     private static void RenderBlock(List<Part> parts, Scope scope, StringBuilder html)
     {
-        foreach (Part part in parts)
+        foreach (var part in parts)
         {
             switch (part)
             {
@@ -42,7 +42,7 @@ internal static class HtmlTemplate
                     if (Resolve(loop.Expression, scope, loop.Position) is not IEnumerable items || items is string)
                         throw Error(loop.Position, $"выражение «{loop.Expression}» должно возвращать коллекцию");
 
-                    foreach (object? item in items)
+                    foreach (var item in items)
                         RenderBlock(loop.Body, new Scope(loop.Variable, item, scope), html);
                     break;
             }
@@ -52,18 +52,18 @@ internal static class HtmlTemplate
     /// <summary>Читает свойства модели или переменной цикла.</summary>
     private static object? Resolve(string expression, Scope scope, int position)
     {
-        string[] names = expression.Split('.');
-        Scope? current = scope;
+        var names = expression.Split('.');
+        var current = scope;
         while (current is not null && current.Name != names[0])
             current = current.Parent;
 
         if (current is null)
             throw Error(position, $"неизвестная переменная «{names[0]}»");
 
-        object? value = current.Value;
-        foreach (string name in names.Skip(1))
+        var value = current.Value;
+        foreach (var name in names.Skip(1))
         {
-            PropertyInfo? property = value?.GetType().GetProperty(name, BindingFlags.Public | BindingFlags.Instance);
+            var property = value?.GetType().GetProperty(name, BindingFlags.Public | BindingFlags.Instance);
             if (property?.GetMethod is not { IsPublic: true } || property.GetIndexParameters().Length != 0)
                 throw Error(position, $"не удалось прочитать свойство «{name}» в выражении «{expression}»");
 
@@ -103,40 +103,40 @@ internal static class HtmlTemplate
             @")\s+in\s+(?<path>" + Path + @")\s*\)\s*\{");
         private static readonly Regex ValueExpression = new(@"\G@(?<path>(?>" + Path + @"))(?!\.[\p{L}\p{Nd}_])");
 
-        private readonly string template;
-        private int position;
+        private readonly string _template;
+        private int _position;
 
         /// <summary>Задаёт исходный текст для разбора.</summary>
-        public Parser(string template) => this.template = template;
+        public Parser(string template) => _template = template;
 
         /// <summary>Читает части до конца шаблона или закрывающей скобки.</summary>
         public List<Part> ReadBlock(int? opening = null)
         {
             var parts = new List<Part>();
-            while (position < template.Length)
+            while (_position < _template.Length)
             {
-                int start = position;
-                switch (template[position])
+                var start = _position;
+                switch (_template[_position])
                 {
                     case '}':
                         if (opening is null)
-                            throw Error(position, "лишняя закрывающая скобка «}»");
+                            throw Error(_position, "лишняя закрывающая скобка «}»");
 
-                        position++;
+                        _position++;
                         return parts;
                     case '@':
                         parts.Add(ReadExpression());
                         break;
                     default:
-                        while (position < template.Length && template[position] is not ('@' or '}'))
-                            position++;
+                        while (_position < _template.Length && _template[_position] is not ('@' or '}'))
+                            _position++;
 
-                        parts.Add(new Text(template[start..position]));
+                        parts.Add(new Text(_template[start.._position]));
                         break;
                 }
             }
 
-            if (opening is int blockStart)
+            if (opening is { } blockStart)
                 throw Error(blockStart, "для блока отсутствует закрывающая скобка «}»");
 
             return parts;
@@ -145,18 +145,18 @@ internal static class HtmlTemplate
         /// <summary>Разбирает подстановку или директиву.</summary>
         private Part ReadExpression()
         {
-            int start = position;
-            string directive = Directive.Match(template, position).Groups[1].Value;
-            Regex pattern = directive switch
+            var start = _position;
+            var directive = Directive.Match(_template, _position).Groups[1].Value;
+            var pattern = directive switch
             {
                 "if" => IfHeader,
                 "foreach" => ForHeader,
                 _ => ValueExpression
             };
-            Match match = pattern.Match(template, position);
+            var match = pattern.Match(_template, _position);
             if (!match.Success)
             {
-                throw Error(position, directive switch
+                throw Error(_position, directive switch
                 {
                     "if" => "ожидалось @if (выражение) { ... }",
                     "foreach" => "ожидалось @foreach (var имя in выражение) { ... }",
@@ -164,8 +164,8 @@ internal static class HtmlTemplate
                 });
             }
 
-            position += match.Length;
-            string expression = match.Groups["path"].Value;
+            _position += match.Length;
+            var expression = match.Groups["path"].Value;
             return directive switch
             {
                 "if" => new Condition(expression, start, ReadBlock(start)),

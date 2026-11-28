@@ -1,6 +1,6 @@
 using Npgsql;
 
-namespace TaskList.Infrastructure.Orm;
+namespace TaskList.Infrastructure.Data.Orm;
 
 /// <summary>Описывает таблицу, первичный ключ и восстановление сущности из строки.</summary>
 internal sealed record TableMapping<TEntity>(

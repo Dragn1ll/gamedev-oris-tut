@@ -1,6 +1,6 @@
 using System.Collections.Specialized;
 
-namespace TaskList.Presentation;
+namespace TaskList.Presentation.Http;
 
 /// <summary>Передаёт данные запроса из хоста в конвейер.</summary>
 public sealed record RequestContext(string Method, string Path, NameValueCollection Query,

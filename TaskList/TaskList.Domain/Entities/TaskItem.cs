@@ -1,4 +1,4 @@
-namespace TaskList.Domain;
+namespace TaskList.Domain.Entities;
 
 /// <summary>Представляет задачу в списке.</summary>
 public class TaskItem

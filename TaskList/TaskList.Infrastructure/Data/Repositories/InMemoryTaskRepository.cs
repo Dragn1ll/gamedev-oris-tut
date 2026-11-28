@@ -1,7 +1,7 @@
-using TaskList.Application;
-using TaskList.Domain;
+using TaskList.Application.Interfaces;
+using TaskList.Domain.Entities;
 
-namespace TaskList.Infrastructure;
+namespace TaskList.Infrastructure.Data.Repositories;
 
 /// <summary>Хранит задачи в памяти и выдаёт отдельные экземпляры для чтения.</summary>
 public sealed class InMemoryTaskRepository : ITaskRepository
@@ -30,7 +30,7 @@ public sealed class InMemoryTaskRepository : ITaskRepository
     {
         lock (_lock)
         {
-            int id = checked(_lastId + 1);
+            var id = checked(_lastId + 1);
             _tasks.Add(id, TaskItem.Restore(id, task.Title, task.IsCompleted));
             _lastId = id;
             return Task.FromResult(id);
