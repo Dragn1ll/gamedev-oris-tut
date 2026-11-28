@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Редактирование задачи</title>
+</head>
+<body>
+    <h1>Редактирование задачи</h1>
+    <form method="post" action="/tasks/edit">
+        <input type="hidden" name="id" value="@Model.Id">
+        <label>Название <input name="title" value="@Model.Title" required></label>
+        <button type="submit">Сохранить</button>
+    </form>
+    <p><a href="/tasks">К списку задач</a></p>
+</body>
+</html>

@@ -8,6 +8,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TaskList.Application", "Tas
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TaskList.Infrastructure", "TaskList.Infrastructure\TaskList.Infrastructure.csproj", "{8526520D-A5CF-4D88-8864-8F98F050D7D9}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TaskList.Presentation", "TaskList.Presentation\TaskList.Presentation.csproj", "{F214CAB8-624A-4FB2-8CA8-1B24F0374B4D}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -30,6 +32,18 @@ Global
 		{8F918E31-A176-46C6-9562-E4A462304D7B}.Release|x64.Build.0 = Release|Any CPU
 		{8F918E31-A176-46C6-9562-E4A462304D7B}.Release|x86.ActiveCfg = Release|Any CPU
 		{8F918E31-A176-46C6-9562-E4A462304D7B}.Release|x86.Build.0 = Release|Any CPU
+		{F214CAB8-624A-4FB2-8CA8-1B24F0374B4D}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{F214CAB8-624A-4FB2-8CA8-1B24F0374B4D}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{F214CAB8-624A-4FB2-8CA8-1B24F0374B4D}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{F214CAB8-624A-4FB2-8CA8-1B24F0374B4D}.Debug|x64.Build.0 = Debug|Any CPU
+		{F214CAB8-624A-4FB2-8CA8-1B24F0374B4D}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{F214CAB8-624A-4FB2-8CA8-1B24F0374B4D}.Debug|x86.Build.0 = Debug|Any CPU
+		{F214CAB8-624A-4FB2-8CA8-1B24F0374B4D}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{F214CAB8-624A-4FB2-8CA8-1B24F0374B4D}.Release|Any CPU.Build.0 = Release|Any CPU
+		{F214CAB8-624A-4FB2-8CA8-1B24F0374B4D}.Release|x64.ActiveCfg = Release|Any CPU
+		{F214CAB8-624A-4FB2-8CA8-1B24F0374B4D}.Release|x64.Build.0 = Release|Any CPU
+		{F214CAB8-624A-4FB2-8CA8-1B24F0374B4D}.Release|x86.ActiveCfg = Release|Any CPU
+		{F214CAB8-624A-4FB2-8CA8-1B24F0374B4D}.Release|x86.Build.0 = Release|Any CPU
 		{9B80E5CE-8E1B-430E-B15A-5ABDABFC9B62}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
 		{9B80E5CE-8E1B-430E-B15A-5ABDABFC9B62}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{9B80E5CE-8E1B-430E-B15A-5ABDABFC9B62}.Debug|x64.ActiveCfg = Debug|Any CPU
