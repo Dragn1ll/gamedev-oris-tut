@@ -13,6 +13,20 @@ public class TaskItem
         Title = NormalizeTitle(title);
     }
 
+    /// <summary>Восстанавливает состояние сохранённой задачи.</summary>
+    private TaskItem(int id, string title, bool isCompleted) : this(title)
+    {
+        Id = id;
+        IsCompleted = isCompleted;
+    }
+
+    /// <summary>Создаёт экземпляр сохранённой задачи с положительным ID.</summary>
+    public static TaskItem Restore(int id, string title, bool isCompleted)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(id);
+        return new TaskItem(id, title, isCompleted);
+    }
+
     /// <summary>Меняет название задачи после проверки.</summary>
     public void Rename(string title)
     {

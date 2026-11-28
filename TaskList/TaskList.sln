@@ -6,6 +6,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TaskList.Domain", "TaskList
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TaskList.Application", "TaskList.Application\TaskList.Application.csproj", "{0A374445-7F23-4D75-A8BD-E8F37FB580FB}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TaskList.Infrastructure", "TaskList.Infrastructure\TaskList.Infrastructure.csproj", "{8526520D-A5CF-4D88-8864-8F98F050D7D9}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -52,6 +54,18 @@ Global
 		{0A374445-7F23-4D75-A8BD-E8F37FB580FB}.Release|x64.Build.0 = Release|Any CPU
 		{0A374445-7F23-4D75-A8BD-E8F37FB580FB}.Release|x86.ActiveCfg = Release|Any CPU
 		{0A374445-7F23-4D75-A8BD-E8F37FB580FB}.Release|x86.Build.0 = Release|Any CPU
+		{8526520D-A5CF-4D88-8864-8F98F050D7D9}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{8526520D-A5CF-4D88-8864-8F98F050D7D9}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{8526520D-A5CF-4D88-8864-8F98F050D7D9}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{8526520D-A5CF-4D88-8864-8F98F050D7D9}.Debug|x64.Build.0 = Debug|Any CPU
+		{8526520D-A5CF-4D88-8864-8F98F050D7D9}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{8526520D-A5CF-4D88-8864-8F98F050D7D9}.Debug|x86.Build.0 = Debug|Any CPU
+		{8526520D-A5CF-4D88-8864-8F98F050D7D9}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{8526520D-A5CF-4D88-8864-8F98F050D7D9}.Release|Any CPU.Build.0 = Release|Any CPU
+		{8526520D-A5CF-4D88-8864-8F98F050D7D9}.Release|x64.ActiveCfg = Release|Any CPU
+		{8526520D-A5CF-4D88-8864-8F98F050D7D9}.Release|x64.Build.0 = Release|Any CPU
+		{8526520D-A5CF-4D88-8864-8F98F050D7D9}.Release|x86.ActiveCfg = Release|Any CPU
+		{8526520D-A5CF-4D88-8864-8F98F050D7D9}.Release|x86.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
