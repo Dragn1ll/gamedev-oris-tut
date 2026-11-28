@@ -5,10 +5,16 @@
 Из корня репозитория выполни:
 
 ```sh
-dotnet run --project TaskList/TaskList.Web/TaskList.Web.csproj
+dotnet run --project TaskList/TaskList.Web
 ```
 
-Открой `http://localhost:8080/tasks`. Веб-хост использует хранилище в памяти, поэтому после перезапуска список пуст.
+Открой `http://localhost:8080/tasks`. Веб-хост использует хранилище в памяти, поэтому после перезапуска список пуст. Для остановки нажми Ctrl+C.
+
+Переменная `TASKLIST_HTTP_PREFIX` переопределяет адрес прослушивания. Префикс должен заканчиваться на `/`.
+
+```sh
+TASKLIST_HTTP_PREFIX=http://localhost:8081/ dotnet run --project TaskList/TaskList.Web
+```
 
 ### Как проходит POST /tasks/edit
 

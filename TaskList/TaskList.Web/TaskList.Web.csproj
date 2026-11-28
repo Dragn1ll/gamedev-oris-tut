@@ -7,4 +7,14 @@
         <Nullable>enable</Nullable>
     </PropertyGroup>
 
+    <ItemGroup>
+        <ProjectReference Include="../TaskList.Presentation/TaskList.Presentation.csproj" />
+        <ProjectReference Include="../TaskList.Application/TaskList.Application.csproj" />
+        <ProjectReference Include="../TaskList.Infrastructure/TaskList.Infrastructure.csproj" />
+        <Content Include="../TaskList.Presentation/Views/*.html"
+                 Link="Views/%(Filename)%(Extension)"
+                 CopyToOutputDirectory="PreserveNewest"
+                 CopyToPublishDirectory="PreserveNewest" />
+    </ItemGroup>
+
 </Project>
